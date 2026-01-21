@@ -1,0 +1,109 @@
+game:GetService("StarterGui"):SetCore("SendNotification",{
+	Title = "Esp Names", 
+	Text = "Precione 6 para ativar e desativar", 
+	Icon = ""
+})
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+local TECLA_ATALHO = Enum.KeyCode.Six
+local espAtivado = false
+local nomeDoGui = "ESP_Nome_Tag_System"
+
+local function limparESP()
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player.Character and player.Character:FindFirstChild("Head") then
+			local tag = player.Character.Head:FindFirstChild(nomeDoGui)
+			if tag then
+				tag:Destroy()
+			end
+		end
+	end
+end
+
+local function criarTag(player)
+	if player == LocalPlayer then return end
+	if not espAtivado then return end
+
+	local character = player.Character
+	if not character then return end
+
+	local head = character:WaitForChild("Head", 10)
+	if not head then return end
+
+	if head:FindFirstChild(nomeDoGui) then
+		head[nomeDoGui]:Destroy()
+	end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = nomeDoGui
+	billboard.Adornee = head
+	billboard.Size = UDim2.new(0, 200, 0, 60)
+	billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+	billboard.AlwaysOnTop = true
+
+	-- Nome da conta (USERNAME) - VERDE
+	local usernameLabel = Instance.new("TextLabel")
+	usernameLabel.Parent = billboard
+	usernameLabel.BackgroundTransparency = 1
+	usernameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+	usernameLabel.Position = UDim2.new(0, 0, 0, 0)
+	usernameLabel.Text = player.Name
+	usernameLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+	usernameLabel.TextStrokeTransparency = 0
+	usernameLabel.Font = Enum.Font.GothamBold
+	usernameLabel.TextSize = 16
+
+	-- Nickname (DISPLAY NAME) - VERMELHO
+	local displayNameLabel = Instance.new("TextLabel")
+	displayNameLabel.Parent = billboard
+	displayNameLabel.BackgroundTransparency = 1
+	displayNameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+	displayNameLabel.Position = UDim2.new(0, 0, 0.3, 0)
+	displayNameLabel.Text = player.DisplayName
+	displayNameLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+	displayNameLabel.TextStrokeTransparency = 0
+	displayNameLabel.Font = Enum.Font.GothamBold
+	displayNameLabel.TextSize = 16
+
+	billboard.Parent = head
+end
+
+local function alternarESP()
+	espAtivado = not espAtivado
+
+	if espAtivado then
+		for _, player in ipairs(Players:GetPlayers()) do
+			criarTag(player)
+		end
+	else
+		limparESP()
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+
+	if input.KeyCode == TECLA_ATALHO then
+		alternarESP()
+	end
+end)
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		if espAtivado then
+			task.wait(1)
+			criarTag(player)
+		end
+	end)
+end)
+
+for _, player in ipairs(Players:GetPlayers()) do
+	player.CharacterAdded:Connect(function()
+		if espAtivado then
+			task.wait(1)
+			criarTag(player)
+		end
+	end)
+end
